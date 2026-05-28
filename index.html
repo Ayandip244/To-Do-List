@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>To Do list</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light" data-focus="false">
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Interactive Background -->
+    <div class="interactive-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Top Menu Bar -->
+        <header class="menu-bar">
+            <div class="menu-left">
+                <button id="menu-toggle" class="menu-toggle-btn" title="Menu">
+                    <span class="hamburger"></span>
+                </button>
+                <span class="app-name">◈ To-D0 List</span>
+                <button id="theme-toggle" class="theme-btn" title="Toggle Theme (T)">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+            <div class="menu-right">
+                <div id="clock-widget" class="clock-widget">
+                    <div class="time-main" id="clock-time">00:00:00</div>
+                    <div class="date-sub" id="clock-date">Monday, May 25</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Layout with Sidebar -->
+        <div class="main-layout">
+            <!-- Sidebar: Navigation -->
+            <aside class="sidebar">
+                <nav class="side-nav">
+                    <button class="nav-item active" data-view="all">📋 All Tasks</button>
+                    <button class="nav-item" data-view="smart">⚡ Smart List (High Priority)</button>
+                    <button class="nav-item" data-view="kanban">📊 Kanban Board</button>
+                    <button class="nav-item" data-view="habits">🔄 Habits</button>
+                    <button class="nav-item" data-view="history">📜 History & Progress</button>
+                </nav>
+            </aside>
+
+            <!-- Calendar/Agenda Drawer (Right Side) -->
+            <aside id="calendar-drawer" class="calendar-drawer">
+                <div class="agenda-card">
+                    <div class="agenda-header">
+                        <h3>Schedule</h3>
+                        <div class="agenda-meta" id="agenda-month">May 2026</div>
+                    </div>
+                    <div id="agenda-list" class="agenda-list">
+                        <!-- Agenda items injected here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <!-- Command & Form Section -->
+                <section class="interaction-section">
+                    <div class="task-form-container">
+                        <div class="form-row main-box-row">
+                            <textarea id="task-input" placeholder="What needs to be done?" autocomplete="off" spellcheck="false" class="task-box-bar"></textarea>
+                        </div>
+                        
+                        <div id="desc-container" class="form-row hidden">
+                            <textarea id="desc-input" placeholder="Add a more detailed description..." spellcheck="false" class="desc-box-bar"></textarea>
+                        </div>
+
+                        <div class="form-row tools-row">
+                            <div class="select-group">
+                                <label>Priority</label>
+                                <select id="priority-select">
+                                    <option value="none" selected>Optional</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+
+                            <div class="select-group">
+                                <label>Type</label>
+                                <select id="type-select">
+                                    <option value="none" selected>Optional</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="work">Work</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="fitness">Fitness</option>
+                                </select>
+                            </div>
+
+                            <div class="icon-tools">
+                                <button type="button" id="toggle-desc-btn" class="icon-btn" title="Add Description">📝</button>
+                                <button type="button" id="open-deadline-btn" class="icon-btn" title="Deadline">📅</button>
+                            </div>
+
+                            <button id="add-task-btn" class="submit-btn">Add Task</button>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section-v2">
+                        <div class="filter-input-v2">
+                            <span class="icon">🔍</span>
+                            <input type="text" id="search-input" placeholder="Search tasks..." autocomplete="off">
+                        </div>
+                        <div class="tool-actions-v2">
+                            <div class="tool-icon-group" title="Sort">
+                                <span class="tool-icon-label">⇅</span>
+                                <select id="sort-select" class="hidden-select">
+                                    <option value="newest">Newest</option>
+                                    <option value="oldest">Oldest</option>
+                                    <option value="priority">Priority</option>
+                                </select>
+                            </div>
+                            <div class="tool-icon-group" title="Filter Type">
+                                <span class="tool-icon-label">⧩</span>
+                                <select id="filter-type-select" class="hidden-select">
+                                    <option value="all">All</option>
+                                    <option value="personal">Personal</option>
+                                    <option value="work">Work</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="toolbar">
+                    <div class="progress-stats-container">
+                        <div class="progress-item">
+                            <span class="progress-label">Global</span>
+                            <div class="progress-bar">
+                                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <span id="progress-text" class="progress-val">0%</span>
+                        </div>
+                        <div class="progress-item">
+                            <span class="progress-label">Today</span>
+                            <div class="progress-bar daily">
+                                <div id="daily-progress-fill" class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <span id="daily-progress-text" class="progress-val">0%</span>
+                        </div>
+                    </div>
+                    <div class="task-stats">
+                        <span id="task-count">0 Tasks Found</span>
+                    </div>
+                </div>
+
+                <div id="focus-banner" class="focus-banner hidden">
+                    <span class="focus-label" id="focus-label">PRIORITY FOCUS</span>
+                    <span id="focus-task-name"></span>
+                </div>
+
+                <!-- Standard List View -->
+                <ul id="task-list" class="task-grid">
+                    <!-- Task widgets injected here -->
+                </ul>
+
+                <!-- Kanban View -->
+                <div id="kanban-board" class="kanban-board hidden">
+                    <div class="kanban-col" data-status="todo">
+                        <h3 class="kanban-title">To Do</h3>
+                        <div class="kanban-dropzone"></div>
+                    </div>
+                    <div class="kanban-col" data-status="in-progress">
+                        <h3 class="kanban-title">In Progress</h3>
+                        <div class="kanban-dropzone"></div>
+                    </div>
+                    <div class="kanban-col" data-status="done">
+                        <h3 class="kanban-title">Done</h3>
+                        <div class="kanban-dropzone"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Deadline Modal -->
+        <div id="deadline-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Set Deadline</h3>
+                    <button id="close-modal" class="close-modal-btn">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="clock-input-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="deadline-input" class="modern-datetime-input">
+                        <p class="modal-hint">Select date and time for task completion</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="clear-deadline" class="modal-btn secondary">Clear</button>
+                    <button id="save-deadline" class="modal-btn primary">Set Deadline</button>
+                </div>
+            </div>
+        </div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
